@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   GLOBAL TOKENS
+═══════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button,input,textarea,select{font-family:inherit}
+:root{
+  /* Backgrounds */
+  --bg:#09090E;
+  --sf:#0D0D15;
+  --card:#13131C;
+  --ch:#1A1A26;
+  --card2:#111118;
+
+  /* Borders */
+  --b1:rgba(255,255,255,0.055);
+  --b2:rgba(255,255,255,0.09);
+  --b3:rgba(255,255,255,0.16);
+
+  /* Blue accent */
+  --blue:#3B82F6;
+  --blue-d:rgba(59,130,246,0.13);
+  --blue-g:rgba(59,130,246,0.28);
+  --blue-bright:#60A5FA;
+
+  /* Semantic */
+  --green:#22c87a;
+  --red:#f05252;
+  --amber:#f59e0b;
+  --teal:#00d4aa;
+
+  /* Text */
+  --t1:#EEEAE0;
+  --t2:#8A8796;
+  --t3:#44424E;
+
+  /* Category colors (Dashboard) */
+  --prayer:#60A5FA;
+  --work:#5B9DF5;
+  --learn:#48C99A;
+  --mindset:#C87AE8;
+
+  /* Fonts */
+  --font:'Outfit',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+
+  /* Layout */
+  --sidebar:200px;
+  --radius:10px;
+  --radius-lg:14px;
+}
+
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+
+/* ═══════════════════════════════════════════════════════
+   SHELL LAYOUT
+═══════════════════════════════════════════════════════ */
+.shell{display:flex;height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--sf);
+  border-right:1px solid var(--b1);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  position:relative;z-index:10;
+}
+.sidebar::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,var(--blue-g),transparent);
+  pointer-events:none;
+}
+
+.logo{
+  padding:20px 16px 18px;
+  border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;gap:10px;
+}
+.logo-mark{
+  width:30px;height:30px;
+  background:var(--blue);
+  border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;color:#fff;
+  flex-shrink:0;
+  box-shadow:0 0 16px var(--blue-g);
+}
+.logo-text{font-size:15px;font-weight:600;letter-spacing:-.3px;color:var(--t1)}
+.logo-text em{color:var(--t2);font-style:normal;font-weight:400}
+
+.nav{padding:12px 8px;flex:1}
+.nav-section-label{
+  font-size:9px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--t3);
+  padding:8px 10px 5px;
+}
+.nav-btn{
+  width:100%;display:flex;align-items:center;gap:9px;
+  padding:9px 10px;border:none;background:none;
+  color:var(--t2);font-size:13px;font-weight:500;
+  border-radius:8px;transition:all .12s;
+  margin-bottom:2px;position:relative;cursor:pointer;
+  text-align:left;
+}
+.nav-btn:hover{background:var(--card);color:var(--t1)}
+.nav-btn.active{background:var(--blue-d);color:var(--blue)}
+.nav-btn.active::before{
+  content:'';position:absolute;left:0;top:22%;bottom:22%;
+  width:2.5px;background:var(--blue);border-radius:0 2px 2px 0;
+}
+.nav-ic{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;font-size:9px;
+  background:var(--blue-d);color:var(--blue);
+  padding:1px 6px;border-radius:99px;font-family:var(--mono);
+}
+
+.sb-footer{
+  padding:14px 16px;
+  border-top:1px solid var(--b1);
+}
+.streak-box{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.streak-val{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--blue);line-height:1}
+.streak-lbl{font-size:10px;color:var(--t3);margin-top:1px}
+.sb-date{font-size:11px;color:var(--t3)}
+.live-dot{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10px;color:var(--t3);margin-top:5px;
+}
+.live-dot-pulse{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--green);flex-shrink:0;
+  animation:pulse 3s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── MAIN AREA ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* Section panes */
+.pane{display:none;flex:1;overflow-y:auto;height:100%}
+.pane.active{display:block}
+
+/* ═══════════════════════════════════════════════════════
+   SECTION HEADERS
+═══════════════════════════════════════════════════════ */
+.section-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 28px 0;
+  margin-bottom:20px;
+  position:sticky;top:0;z-index:5;
+  background:var(--bg);
+  border-bottom:1px solid var(--b1);
+  padding-bottom:16px;
+}
+.section-topbar-left{display:flex;flex-direction:column;gap:2px}
+.section-title{font-size:18px;font-weight:700;letter-spacing:-.4px;color:var(--t1)}
+.section-sub{font-size:12px;color:var(--t2)}
+.section-topbar-right{display:flex;align-items:center;gap:10px}
+
+/* ═══════════════════════════════════════════════════════
+   ① DASHBOARD (Daily OS)
+═══════════════════════════════════════════════════════ */
+#pane-dashboard{padding:0}
+.dash-inner{padding:0 28px 60px}
+
+/* Sub-nav tabs inside dashboard */
+.dash-tabs{
+  display:flex;gap:4px;
+  padding:12px 28px;
+  border-bottom:1px solid var(--b1);
+  background:var(--bg);
+  position:sticky;top:0;z-index:4;
+}
+.dash-tab{
+  padding:6px 14px;border-radius:6px;
+  border:none;background:none;
+  color:var(--t2);font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .12s;
+  font-family:var(--font);
+}
+.dash-tab:hover{background:var(--card);color:var(--t1)}
+.dash-tab.active{background:var(--blue-d);color:var(--blue)}
+
+.dash-pane{display:none;padding:20px 28px 60px}
+.dash-pane.active{display:block}
+
+/* Arc Hero */
+.arc-hero{
+  display:grid;grid-template-columns:220px 1fr;gap:22px;
+  align-items:center;
+  background:var(--card);border:1px solid var(--b1);
+  border-radius:14px;padding:20px 24px 16px;
+  margin-bottom:16px;position:relative;overflow:hidden;
+}
+.arc-hero::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--blue-g),transparent);
+}
+.arc-svg-wrap{position:relative;width:100%}
+.arc-svg-wrap svg{display:block;width:100%;height:auto}
+.arc-center{
+  position:absolute;top:62%;left:50%;
+  transform:translate(-50%,-50%);text-align:center;pointer-events:none;
+}
+.arc-pct{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--t1);line-height:1;letter-spacing:-1px}
+.arc-word{font-size:10px;color:var(--t2);margin-top:3px;text-transform:uppercase;letter-spacing:.07em}
+.hero-right{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.hero-greeting{font-size:19px;font-weight:700;letter-spacing:-.4px}
+.hero-date{font-size:12px;color:var(--t2);margin-bottom:8px}
+.hp-bar-bg{height:4px;background:var(--sf);border-radius:99px;overflow:hidden}
+.hp-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),#93C5FD);border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.hp-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-top:4px;font-family:var(--mono);margin-bottom:10px}
+.week-dots{display:flex;gap:5px;align-items:center}
+.wd-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.wd-lbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+.wd{width:8px;height:8px;border-radius:50%;background:var(--b2);transition:background .4s}
+.wd.done{background:var(--blue)}
+.wd.today.done{background:var(--blue);box-shadow:0 0 6px var(--blue-g)}
+.wd.today:not(.done){border:1.5px solid var(--blue);background:transparent}
+
+/* Quote Card */
+.quote-card{
+  background:var(--card);border:1px solid var(--b1);
+  border-left:3px solid var(--blue);
+  border-radius:12px;padding:16px 20px;
+  margin-bottom:16px;animation:fadeIn .5s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.qc-text{font-size:13.5px;color:var(--t1);line-height:1.75;font-style:italic;font-weight:300}
+.qc-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.qc-attr{font-size:11px;color:var(--blue);font-weight:600;letter-spacing:.03em}
+.qc-next{background:none;border:1px solid var(--b2);border-radius:6px;color:var(--t3);font-size:11px;padding:4px 10px;cursor:pointer;transition:all .15s}
+.qc-next:hover{color:var(--t1);border-color:var(--b3)}
+
+/* Mini Timer */
+.mini-timer{
+  display:flex;align-items:center;gap:14px;
+  background:var(--card);border:1px solid var(--b1);
+  border-radius:12px;padding:13px 18px;margin-bottom:16px;
+}
+.mt-icon{font-size:16px;color:var(--blue);flex-shrink:0}
+.mt-info{flex:1}
+.mt-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:1px}
+.mt-time{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--t1);line-height:1;letter-spacing:-1px}
+.mt-status{font-size:11px;color:var(--t2);margin-top:2px}
+.mt-sessions{display:flex;gap:5px;align-items:center;margin-right:6px}
+.mt-sdot{width:6px;height:6px;border-radius:50%;background:var(--b2);transition:background .3s}
+.mt-sdot.done{background:var(--blue)}
+.mt-btns{display:flex;gap:6px;align-items:center}
+
+/* Tasks */
+.task-section{margin-bottom:4px}
+.ts-header{display:flex;align-items:center;gap:10px;padding:10px 0 8px;cursor:pointer;border-bottom:1px solid var(--b1);user-select:none}
+.ts-color-bar{width:3px;height:14px;border-radius:99px;flex-shrink:0}
+.ts-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t2)}
+.ts-prog{margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--t3)}
+.ts-chevron{font-size:11px;color:var(--t3);transition:transform .2s;margin-left:4px;transform:rotate(-90deg)}
+.ts-header.open .ts-chevron{transform:rotate(0)}
+.ts-body{overflow:hidden;transition:max-height .25s cubic-bezier(.4,0,.2,1)}
+.ts-body.collapsed{max-height:0!important}
+.task-row{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--b1);border-radius:6px;margin:0 -4px;transition:background .1s;cursor:pointer}
+.task-row:hover{background:var(--ch)}
+.task-row:last-of-type{border-bottom:none}
+.tcheck{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--b3);flex-shrink:0;position:relative;transition:all .18s cubic-bezier(.34,1.56,.64,1);background:transparent}
+.task-row.done .tcheck{background:var(--ac,var(--blue));border-color:var(--ac,var(--blue));transform:scale(1.07)}
+.tcheck::after{content:'';position:absolute;left:4px;top:2px;width:5px;height:8px;border:2px solid #fff;border-left:none;border-top:none;transform:rotate(45deg) scale(0);transform-origin:center;transition:transform .12s ease .05s}
+.task-row.done .tcheck::after{transform:rotate(45deg) scale(1)}
+.tname{flex:1;font-size:13px;color:var(--t1);transition:color .15s}
+.task-row.done .tname{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--t3)}
+.tdel{background:none;border:none;color:var(--t3);font-size:15px;line-height:1;padding:2px 4px;opacity:0;transition:opacity .12s,color .12s;border-radius:4px;cursor:pointer}
+.task-row:hover .tdel{opacity:1}
+.tdel:hover{color:#FF6B6B;background:rgba(255,107,107,.08)}
+.add-task-row{display:flex;align-items:center;gap:10px;padding:8px 4px;opacity:.45;transition:opacity .15s;cursor:text}
+.add-task-row:hover,.add-task-row:focus-within{opacity:1}
+.add-icon{font-size:12px;color:var(--t3);width:17px;text-align:center}
+.add-inp{flex:1;background:none;border:none;outline:none;font-size:13px;color:var(--t1)}
+.add-inp::placeholder{color:var(--t3)}
+
+/* Focus Pane */
+.focus-grid{display:grid;grid-template-columns:1fr 250px;gap:16px}
+.focus-card{background:var(--card);border:1px solid var(--b1);border-radius:14px;padding:22px 20px;text-align:center}
+.mode-pills{display:flex;gap:5px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.mpill{padding:4px 12px;border-radius:99px;border:1px solid var(--b2);background:none;color:var(--t2);font-size:11px;cursor:pointer;transition:all .15s}
+.mpill.active{border-color:var(--blue);background:var(--blue-d);color:var(--blue)}
+.timer-ring-wrap{position:relative;width:170px;height:170px;margin:0 auto 18px}
+.timer-ring-wrap svg{transform:rotate(-90deg);display:block}
+.tr-bg{fill:none;stroke:var(--sf);stroke-width:9}
+.tr-fg{fill:none;stroke:var(--blue);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .5s linear,stroke .3s}
+.timer-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.t-time{font-family:var(--mono);font-size:36px;font-weight:600;letter-spacing:-2px;color:var(--t1);line-height:1}
+.t-sublbl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+.task-inp{width:100%;background:var(--sf);border:1px solid var(--b1);border-radius:8px;padding:9px 14px;color:var(--t1);font-size:13px;outline:none;text-align:center;margin-bottom:12px;transition:border-color .15s}
+.task-inp:focus{border-color:var(--blue)}
+.task-inp::placeholder{color:var(--t3)}
+.timer-btns{display:flex;gap:7px;justify-content:center;margin-bottom:16px}
+.sdots{display:flex;gap:6px;justify-content:center}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--b2);transition:background .3s}
+.sdot.done{background:var(--blue)}
+.focus-side{display:flex;flex-direction:column;gap:12px}
+.fstat{background:var(--card);border:1px solid var(--b1);border-radius:12px;padding:14px 16px}
+.fstat-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:3px}
+.fstat-val{font-size:28px;font-weight:700;font-family:var(--mono);line-height:1}
+.fstat-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.focus-log{background:var(--card);border:1px solid var(--b1);border-radius:12px;padding:14px 16px;flex:1;overflow-y:auto;max-height:240px}
+.log-hd{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:8px}
+.log-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--b1)}
+.log-row:last-child{border-bottom:none}
+.log-time{font-family:var(--mono);font-size:10px;color:var(--t3);flex-shrink:0;padding-top:1px}
+.log-task{font-size:12px;color:var(--t2);flex:1;line-height:1.4}
+.log-dur{font-family:var(--mono);font-size:10px;color:var(--blue);flex-shrink:0}
+.log-empty{font-size:12px;color:var(--t3);padding:6px 0}
+
+/* Journal */
+.journal-wrap{max-width:620px}
+.jcard{background:var(--card);border:1px solid var(--b1);border-radius:14px;padding:22px 24px;margin-bottom:16px}
+.jdate-hd{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.jdate-hd::after{content:'';flex:1;height:1px;background:var(--b1)}
+.jarea{width:100%;background:none;border:none;outline:none;color:var(--t1);font-family:var(--font);font-size:14px;line-height:1.8;resize:none;min-height:130px}
+.jarea::placeholder{color:var(--t3)}
+.jfooter{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--b1)}
+.jwc{font-size:11px;color:var(--t3);font-family:var(--mono)}
+.past-entries{display:flex;flex-direction:column}
+.pe{padding:10px 0;border-bottom:1px solid var(--b1);cursor:pointer;transition:padding .12s}
+.pe:hover{padding-left:6px}
+.pe-date{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:3px}
+.pe-preview{font-size:12px;color:var(--t2);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pe-empty{font-size:13px;color:var(--t3);padding:12px 0}
+
+/* ═══════════════════════════════════════════════════════
+   ② SMC SCREENER
+═══════════════════════════════════════════════════════ */
+#pane-screener{padding:0;font-family:'JetBrains Mono',monospace}
+.screener-inner{padding:0 28px 60px}
+
+.screen-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 28px;
+  border-bottom:1px solid var(--b1);
+  background:var(--bg);
+  position:sticky;top:0;z-index:5;
+  gap:12px;flex-wrap:wrap;
+}
+.screen-title{font-size:16px;font-weight:700;color:var(--t1);letter-spacing:-.3px;font-family:var(--font)}
+.screen-title span{color:var(--blue)}
+.clock-badge{font-size:11px;color:var(--t2);letter-spacing:1px}
+.session-badge{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:6px;font-size:10px;
+  font-weight:500;letter-spacing:.5px;text-transform:uppercase;
+  border:1px solid var(--b2);background:var(--card2);
+  font-family:var(--font);
+}
+.session-dot-s{width:6px;height:6px;border-radius:50%;background:var(--t3)}
+.session-badge.active .session-dot-s{background:var(--teal);box-shadow:0 0 7px var(--teal);animation:pulse 2s infinite}
+.refresh-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 13px;background:var(--card2);border:1px solid var(--b2);
+  border-radius:6px;color:var(--t1);font-size:10px;cursor:pointer;
+  transition:all .2s;text-transform:uppercase;letter-spacing:.5px;
+  font-family:var(--font);
+}
+.refresh-btn:hover{border-color:var(--blue);color:var(--blue)}
+.refresh-btn.spinning svg{animation:spin .8s linear infinite}
+.refresh-btn:disabled{opacity:.5;cursor:not-allowed}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Status */
+.status-bar{
+  display:flex;align-items:center;gap:8px;
+  margin:16px 28px 16px;padding:9px 14px;
+  background:var(--card2);border:1px solid var(--b1);
+  border-radius:8px;font-size:11px;flex-wrap:wrap;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--t3);flex-shrink:0}
+.status-dot.ok{background:var(--green);box-shadow:0 0 5px var(--green)}
+.status-dot.err{background:var(--red)}
+.status-dot.loading{background:var(--amber);animation:pulse 1s infinite}
+.status-text{color:var(--t2)}
+.last-update{margin-left:auto;color:var(--t3);font-size:10px}
+
+/* Sessions */
+.session-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 28px;margin-bottom:16px}
+.sess-card{
+  padding:12px 14px;background:var(--card2);
+  border:1px solid var(--b1);border-radius:10px;
+  display:flex;align-items:center;gap:9px;transition:all .3s;
+}
+.sess-card.active{border-color:var(--teal);background:rgba(0,212,170,.04);box-shadow:0 0 16px rgba(0,212,170,.06)}
+.sess-icon{font-size:16px}
+.sess-info{flex:1}
+.sess-name{font-family:var(--font);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.sess-time{font-size:9px;color:var(--t2);margin-top:2px}
+.sess-status{font-size:9px;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px;font-weight:500}
+.sess-status.open{background:rgba(0,212,170,.12);color:var(--teal)}
+.sess-status.closed{background:rgba(68,66,78,.15);color:var(--t3)}
+
+/* Bias */
+.bias-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 28px;margin-bottom:16px}
+.bias-card{background:var(--card2);border:1px solid var(--b1);border-radius:10px;padding:14px;text-align:center}
+.bias-pair{font-family:var(--font);font-size:12px;font-weight:700;margin-bottom:6px}
+.bias-arrow{font-size:24px;margin-bottom:3px;display:block}
+.bias-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:3px 9px;border-radius:4px;display:inline-block;margin-bottom:5px}
+.bias-bull{background:rgba(0,212,170,.1);color:var(--teal)}
+.bias-bear{background:rgba(240,82,82,.1);color:var(--red)}
+.bias-neut{background:rgba(68,66,78,.15);color:var(--t3)}
+.bias-score{font-size:9px;color:var(--t3)}
+
+/* Instrument cards */
+.inst-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 28px;margin-bottom:16px}
+.inst-card{
+  background:var(--card2);border:1px solid var(--b1);
+  border-radius:12px;overflow:hidden;transition:all .3s;
+}
+.inst-card:hover{border-color:var(--b2);transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.inst-header{padding:14px 16px 10px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.inst-name{font-family:var(--font);font-size:15px;font-weight:800;letter-spacing:-.3px}
+.inst-name.gold{color:#ffd166}.inst-name.eurusd{color:#74b9ff}.inst-name.gbpusd{color:#fd79a8}
+.inst-price{text-align:right}
+.price-main{font-family:var(--font);font-size:17px;font-weight:700}
+.price-change{font-size:10px;margin-top:2px;font-weight:500}
+.price-change.bull{color:var(--teal)}.price-change.bear{color:var(--red)}
+.price-loading{font-size:11px;color:var(--t2)}
+.tf-tabs{display:flex;gap:3px;padding:8px 12px;border-bottom:1px solid var(--b1);background:var(--bg)}
+.tf-tab{padding:3px 8px;border-radius:4px;font-size:9px;font-weight:500;cursor:pointer;border:1px solid transparent;color:var(--t2);transition:all .2s;text-transform:uppercase;letter-spacing:.5px}
+.tf-tab:hover{color:var(--t1);border-color:var(--b2)}
+.tf-tab.active{background:var(--card2);border-color:var(--b2);color:var(--t1)}
+.smc-body{padding:12px}
+.smc-section{margin-bottom:10px}
+.smc-section-title{font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--t2);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.smc-section-title::after{content:'';flex:1;height:1px;background:var(--b1)}
+.signal-row{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:5px;margin-bottom:2px;border:1px solid transparent;transition:all .2s}
+.signal-row:hover{background:var(--card)}
+.signal-label{font-size:10px;color:var(--t2);display:flex;align-items:center;gap:4px}
+.signal-value{font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px}
+.sig-bull{background:rgba(0,212,170,.1);color:var(--teal);border:1px solid rgba(0,212,170,.18)}
+.sig-bear{background:rgba(240,82,82,.1);color:var(--red);border:1px solid rgba(240,82,82,.18)}
+.sig-neutral{background:rgba(68,66,78,.15);color:var(--t3);border:1px solid var(--b1)}
+.sig-warn{background:rgba(245,166,35,.1);color:var(--amber);border:1px solid rgba(245,166,35,.18)}
+.zone-bar{margin:8px 0;padding:9px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--b1)}
+.zone-label{font-size:8px;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.zone-track{position:relative;height:4px;background:linear-gradient(to right,var(--red),var(--bg) 50%,var(--teal));border-radius:3px}
+.zone-marker{position:absolute;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:white;border:2px solid var(--bg);box-shadow:0 0 6px rgba(255,255,255,.4);transition:left .6s ease}
+.zone-labels{display:flex;justify-content:space-between;margin-top:4px;font-size:8px;color:var(--t3);text-transform:uppercase}
+.zone-text{text-align:center;margin-top:4px;font-size:9px;font-weight:500}
+
+/* Alerts */
+.alerts-panel{
+  margin:0 28px 24px;
+  background:var(--card2);border:1px solid var(--b1);
+  border-radius:12px;overflow:hidden;
+}
+.panel-header{padding:12px 16px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-family:var(--font);font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.alert-count-badge{background:var(--blue);color:#fff;width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.alerts-list{padding:10px 12px}
+.alert-item{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:6px;margin-bottom:6px;border:1px solid var(--b1);background:var(--bg);transition:all .2s}
+.alert-item:hover{border-color:var(--b2)}
+.alert-icon{font-size:13px;margin-top:1px}
+.alert-content{flex:1}
+.alert-title{font-size:11px;font-weight:500;margin-bottom:2px;display:flex;align-items:center;gap:6px;font-family:var(--font)}
+.alert-pair{font-size:9px;padding:2px 5px;border-radius:3px;font-weight:600;text-transform:uppercase}
+.pair-gold{background:rgba(255,209,102,.12);color:#ffd166}
+.pair-eu{background:rgba(116,185,255,.12);color:#74b9ff}
+.pair-gb{background:rgba(253,121,168,.12);color:#fd79a8}
+.alert-desc{font-size:9px;color:var(--t2);line-height:1.5;font-family:var(--font)}
+.alert-time{font-size:9px;color:var(--t3);white-space:nowrap;margin-top:2px}
+.priority-high{border-left:2px solid var(--red)}
+.priority-med{border-left:2px solid var(--amber)}
+.priority-low{border-left:2px solid var(--teal)}
+.no-alerts{padding:24px;text-align:center;color:var(--t3);font-size:11px;font-family:var(--font)}
+.skeleton{background:var(--ch);border-radius:4px;animation:shimmer 1.2s ease infinite}
+@keyframes shimmer{0%,100%{opacity:.4}50%{opacity:.8}}
+
+/* ═══════════════════════════════════════════════════════
+   ③ TRADING JOURNAL
+═══════════════════════════════════════════════════════ */
+#pane-journal-app{padding:0}
+.journal-app-inner{padding:0 28px 60px}
+
+.journal-tabs{
+  display:flex;gap:2px;padding:14px 28px;
+  border-bottom:1px solid var(--b1);
+  background:var(--bg);
+  position:sticky;top:0;z-index:4;
+}
+.jtab{
+  padding:7px 16px;border-radius:7px;border:none;
+  background:transparent;color:var(--t2);font-size:12px;
+  cursor:pointer;font-family:var(--font);transition:all .15s;
+}
+.jtab.active{background:var(--blue);color:#fff;font-weight:500}
+.jtab:not(.active):hover{background:var(--card);color:var(--t1)}
+
+.japp-section{display:none;padding:20px 0 0}.japp-section.active{display:block}
+
+/* Metrics */
+.j-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:18px}
+.j-metric{background:var(--card);border:1px solid var(--b1);border-radius:var(--radius-lg);padding:14px 16px}
+.j-metric label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px}
+.j-metric .val{font-size:22px;font-weight:600;color:var(--t1);font-family:var(--mono)}
+.j-metric .val.green{color:var(--green)}.j-metric .val.red{color:var(--red)}
+
+/* Charts */
+.j-chart-card{background:var(--card);border:1px solid var(--b1);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px}
+.j-chart-card h3{font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.chart-wrap{position:relative;width:100%;height:200px}
+
+/* Form */
+.j-form-card{background:var(--card);border:1px solid var(--b1);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.j-form-card h3{font-size:14px;font-weight:600;margin-bottom:16px;color:var(--t1)}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.form-grid.two{grid-template-columns:1fr 1fr}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;color:var(--t2);font-weight:500}
+.field input,.field select,.field textarea{
+  background:var(--ch);border:1px solid var(--b2);border-radius:7px;
+  color:var(--t1);font-size:12px;padding:7px 10px;font-family:var(--font);width:100%;
+  transition:border-color .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue)}
+.field textarea{resize:vertical;min-height:60px}
+.field select option{background:var(--card)}
+
+/* Buttons */
+.btn{padding:7px 16px;border-radius:7px;border:1px solid var(--b2);background:transparent;color:var(--t1);font-size:12px;cursor:pointer;font-family:var(--font);transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--ch)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500}
+.btn.primary:hover{opacity:.88}
+.btn.danger{border-color:rgba(240,82,82,.3);color:var(--red);padding:3px 8px;font-size:11px}
+.btn.danger:hover{background:rgba(240,82,82,.08)}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+
+/* Table */
+.j-table-card{background:var(--card);border:1px solid var(--b1);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.j-table-card table{width:100%;border-collapse:collapse;font-size:12px}
+.j-table-card th{text-align:left;padding:9px 12px;font-size:10px;font-weight:500;color:var(--t3);border-bottom:1px solid var(--b1);text-transform:uppercase;letter-spacing:.05em;background:var(--ch)}
+.j-table-card td{padding:9px 12px;border-bottom:1px solid var(--b1);color:var(--t1);vertical-align:middle}
+.j-table-card tr:last-child td{border-bottom:none}
+.j-table-card tr:hover td{background:rgba(255,255,255,.015)}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.badge.buy{background:rgba(34,200,122,.1);color:var(--green);border:1px solid rgba(34,200,122,.18)}
+.badge.sell{background:rgba(240,82,82,.1);color:var(--red);border:1px solid rgba(240,82,82,.18)}
+.badge.win{background:rgba(34,200,122,.1);color:var(--green)}
+.badge.loss{background:rgba(240,82,82,.1);color:var(--red)}
+.badge.breakeven{background:rgba(139,143,168,.1);color:var(--t2)}
+
+/* Filter row */
+.filter-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filter-row select{font-size:11px;padding:5px 9px;border-radius:7px;border:1px solid var(--b2);background:var(--card);color:var(--t2);font-family:var(--font)}
+
+/* Analysis */
+.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.breakdown-card{background:var(--card);border:1px solid var(--b1);border-radius:var(--radius-lg);padding:14px}
+.breakdown-card h4{font-size:10px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.breakdown-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid var(--b1);color:var(--t1)}
+.breakdown-row:last-child{border-bottom:none}
+.breakdown-row span:last-child{font-size:11px;color:var(--t2)}
+.insight-banner{background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(59,130,246,.03));border:1px solid rgba(59,130,246,.18);border-radius:var(--radius-lg);padding:12px 16px;margin-bottom:14px;font-size:12px;color:var(--t2)}
+.insight-banner strong{color:var(--t1)}
+.save-msg{font-size:12px;color:var(--green);margin-top:6px;display:none}
+.pnl-pos{color:var(--green)}.pnl-neg{color:var(--red)}
+.empty{text-align:center;padding:2.5rem;color:var(--t3);font-size:13px}
+
+/* ═══════════════════════════════════════════════════════
+   SHARED BUTTONS & TOAST
+═══════════════════════════════════════════════════════ */
+.btn-gold{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn-gold:hover{opacity:.88;background:var(--blue)}
+.btn-sm{padding:5px 10px;font-size:11px}
+
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
+.toast{background:var(--card);border:1px solid var(--b2);border-radius:8px;padding:9px 16px;font-size:12px;color:var(--t1);box-shadow:0 8px 32px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:all .2s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:7px;white-space:nowrap;font-family:var(--font)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* Loading overlay (screener) */
+.screen-loading{position:absolute;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;transition:opacity .5s}
+.screen-loading.hide{opacity:0;pointer-events:none}
+.sl-content{text-align:center}
+.sl-title{font-family:var(--font);font-size:22px;font-weight:800;margin-bottom:16px;color:var(--blue)}
+.sl-bar{width:160px;height:2px;background:var(--b1);border-radius:1px;overflow:hidden;margin:0 auto}
+.sl-prog{height:100%;background:var(--blue);border-radius:1px;animation:loadAnim 2s ease forwards}
+@keyframes loadAnim{from{width:0}to{width:100%}}
+.sl-text{margin-top:8px;font-size:10px;color:var(--t3);letter-spacing:1px;font-family:var(--font)}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ═══════════════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">T</div>
+    <div class="logo-text">Trading<em>Hub</em></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section-label">Sections</div>
+    <button class="nav-btn active" onclick="gotoSection('dashboard',this)">
+      <i class="ti ti-layout-dashboard nav-ic"></i>Dashboard
+    </button>
+    <button class="nav-btn" onclick="gotoSection('screener',this)">
+      <i class="ti ti-radar nav-ic"></i>SMC Screener
+    </button>
+    <button class="nav-btn" onclick="gotoSection('journal-app',this)">
+      <i class="ti ti-notebook nav-ic"></i>Trade Journal
+    </button>
+  </nav>
+  <div class="sb-footer">
+    <div class="streak-box">
+      <div style="font-size:20px">🔥</div>
+      <div><div class="streak-val" id="sb-streak">0</div><div class="streak-lbl">day streak</div></div>
+    </div>
+    <div class="sb-date" id="sb-date"></div>
+    <div class="live-dot"><div class="live-dot-pulse"></div>Resets at midnight</div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════════════════ -->
+<main class="main">
+
+<!-- ────────────────────────────────────────────────────
+     ① DASHBOARD PANE
+──────────────────────────────────────────────────── -->
+<div class="pane active" id="pane-dashboard">
+  <!-- Sub-tabs -->
+  <div class="dash-tabs">
+    <button class="dash-tab active" onclick="gotoDash('today',this)">
+      <i class="ti ti-circle-check" style="margin-right:4px"></i>Today
+    </button>
+    <button class="dash-tab" onclick="gotoDash('focus',this)">
+      <i class="ti ti-circles" style="margin-right:4px"></i>Focus Timer
+    </button>
+    <button class="dash-tab" onclick="gotoDash('journal',this)">
+      <i class="ti ti-writing" style="margin-right:4px"></i>Journal
+    </button>
+  </div>
+
+  <!-- TODAY -->
+  <div class="dash-pane active" id="dpane-today">
+    <div class="arc-hero">
+      <div class="arc-svg-wrap">
+        <svg viewBox="0 0 260 148" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="arcG" gradientUnits="userSpaceOnUse" x1="55" y1="90" x2="205" y2="90">
+              <stop offset="0%" stop-color="#2563EB"/>
+              <stop offset="60%" stop-color="#3B82F6"/>
+              <stop offset="100%" stop-color="#93C5FD"/>
+            </linearGradient>
+          </defs>
+          <circle cx="130" cy="90" r="90" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="11"
+            stroke-dasharray="353 118" stroke-linecap="round" transform="rotate(135 130 90)"/>
+          <circle id="arc-fill" cx="130" cy="90" r="90" fill="none"
+            stroke="url(#arcG)" stroke-width="11" stroke-linecap="round"
+            stroke-dasharray="0 471" transform="rotate(135 130 90)"/>
+        </svg>
+        <div class="arc-center">
+          <div class="arc-pct" id="arc-pct">0%</div>
+          <div class="arc-word" id="arc-word">Begin</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-greeting" id="h-greeting">Good morning</div>
+        <div class="hero-date" id="h-date"></div>
+        <div class="hp-bar-bg"><div class="hp-bar-fill" id="hp-fill" style="width:0%"></div></div>
+        <div class="hp-labels"><span id="hp-done">0 done</span><span id="hp-total">0 total</span></div>
+        <div class="week-dots" id="week-dots"></div>
+      </div>
+    </div>
+
+    <div class="quote-card">
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <span style="font-size:32px;color:var(--blue);opacity:.25;font-family:Georgia,serif;line-height:.7;flex-shrink:0;margin-top:4px">"</span>
+        <div class="qc-text" id="qc-text"></div>
+      </div>
+      <div class="qc-footer">
+        <span class="qc-attr">— Jordan B. Peterson</span>
+        <button class="qc-next" onclick="nextQuote()">↻ New quote</button>
+      </div>
+    </div>
+
+    <div class="mini-timer">
+      <i class="ti ti-circles mt-icon"></i>
+      <div class="mt-info">
+        <div class="mt-label">Focus Timer</div>
+        <div class="mt-time" id="mt-disp">50:00</div>
+        <div class="mt-status" id="mt-status">Ready — 50 min deep work</div>
+      </div>
+      <div class="mt-sessions" id="mt-sdots"></div>
+      <div class="mt-btns">
+        <button class="btn btn-gold btn-sm" id="mt-btn" onclick="miniToggle()">▶ Start</button>
+        <button class="btn btn-sm" onclick="miniReset()">↺</button>
+        <button class="btn btn-sm" onclick="gotoDash('focus',null)" title="Full timer"><i class="ti ti-external-link"></i></button>
+      </div>
+    </div>
+
+    <div id="tasks-area"></div>
+  </div>
+
+  <!-- FOCUS -->
+  <div class="dash-pane" id="dpane-focus">
+    <div style="margin-bottom:18px">
+      <div style="font-size:18px;font-weight:700;letter-spacing:-.4px;margin-bottom:3px">Focus Timer</div>
+      <div style="font-size:12px;color:var(--t2)">Deep work — 50 min on, 10 min break</div>
+    </div>
+    <div class="focus-grid">
+      <div class="focus-card">
+        <div class="mode-pills">
+          <button class="mpill active" onclick="setMode(50,10,this)">50 / 10 Deep</button>
+          <button class="mpill" onclick="setMode(25,5,this)">25 / 5 Pomodoro</button>
+          <button class="mpill" onclick="setMode(90,20,this)">90 / 20 Flow</button>
+        </div>
+        <div class="timer-ring-wrap">
+          <svg width="170" height="170" viewBox="0 0 170 170">
+            <circle class="tr-bg" cx="85" cy="85" r="73"/>
+            <circle id="t-ring" class="tr-fg" cx="85" cy="85" r="73" stroke-dasharray="459" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-center">
+            <div class="t-time" id="t-disp">50:00</div>
+            <div class="t-sublbl" id="t-lbl">Deep work</div>
+          </div>
+        </div>
+        <input class="task-inp" type="text" id="t-task" placeholder="What are you working on?" maxlength="70"/>
+        <div class="timer-btns">
+          <button class="btn btn-gold" id="t-start-btn" onclick="toggleTimer()">▶ Start</button>
+          <button class="btn" onclick="resetTimer()">↺ Reset</button>
+          <button class="btn btn-sm" onclick="skipBreak()">→ Skip</button>
+        </div>
+        <div class="sdots" id="sdots"></div>
+      </div>
+      <div class="focus-side">
+        <div class="fstat">
+          <div class="fstat-lbl">Sessions today</div>
+          <div class="fstat-val" id="f-sessions" style="color:var(--blue)">0</div>
+          <div class="fstat-sub">completed</div>
+        </div>
+        <div class="fstat">
+          <div class="fstat-lbl">Minutes focused</div>
+          <div class="fstat-val" id="f-mins" style="color:var(--blue-bright)">0</div>
+          <div class="fstat-sub">today</div>
+        </div>
+        <div class="focus-log">
+          <div class="log-hd">Session log</div>
+          <div id="f-log"><div class="log-empty">Start your first session</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNAL (personal) -->
+  <div class="dash-pane" id="dpane-journal">
+    <div style="margin-bottom:18px">
+      <div style="font-size:18px;font-weight:700;letter-spacing:-.4px;margin-bottom:3px">Journal</div>
+      <div style="font-size:12px;color:var(--t2)" id="j-sub">Your daily reflection</div>
+    </div>
+    <div class="journal-wrap">
+      <div class="jcard">
+        <div class="jdate-hd" id="j-date-hd">Today</div>
+        <textarea class="jarea" id="j-area" placeholder="Reflect, plan, pray, process. What needs to be said today?" rows="5"></textarea>
+        <div class="jfooter">
+          <span class="jwc" id="j-wc">0 words</span>
+          <button class="btn btn-gold btn-sm" onclick="saveJournal()">Save entry</button>
+        </div>
+      </div>
+      <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:10px">Past entries</div>
+      <div class="past-entries" id="past-entries"><div class="pe-empty">No past entries yet.</div></div>
+    </div>
+  </div>
+
+</div><!-- /pane-dashboard -->
+
+<!-- ────────────────────────────────────────────────────
+     ② SMC SCREENER PANE
+──────────────────────────────────────────────────── -->
+<div class="pane" id="pane-screener" style="position:relative">
+
+  <!-- Loading overlay -->
+  <div class="screen-loading" id="screenLoading">
+    <div class="sl-content">
+      <div class="sl-title">SMC SCREENER</div>
+      <div class="sl-bar"><div class="sl-prog"></div></div>
+      <div class="sl-text" id="sl-text">CONNECTING TO MARKETS...</div>
+    </div>
+  </div>
+
+  <!-- Top bar -->
+  <div class="screen-topbar">
+    <div>
+      <div class="screen-title">SMC <span>SCREENER</span> <span style="font-size:11px;color:var(--t2);font-weight:400">LIVE</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="clock-badge" id="clockDisplay">--:-- UTC</div>
+      <div class="session-badge" id="sessionBadge">
+        <div class="session-dot-s"></div>
+        <span id="sessionText">Loading...</span>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" onclick="screenerRefresh()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M23 4v6h-6M1 20v-6h6"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+        REFRESH
+      </button>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar">
+    <div class="status-dot loading" id="statusDot"></div>
+    <div class="status-text" id="statusText">Fetching live prices...</div>
+    <div class="last-update" id="lastUpdate"></div>
+  </div>
+
+  <!-- Sessions -->
+  <div class="session-bar">
+    <div class="sess-card" id="prelon-card">
+      <div class="sess-icon">🌙</div>
+      <div class="sess-info">
+        <div class="sess-name">Pre-London</div>
+        <div class="sess-time">06:00 – 08:00 UTC</div>
+      </div>
+      <div class="sess-status" id="prelon-status">Closed</div>
+    </div>
+    <div class="sess-card" id="lon-card">
+      <div class="sess-icon">🇬🇧</div>
+      <div class="sess-info">
+        <div class="sess-name">London</div>
+        <div class="sess-time">08:00 – 16:00 UTC</div>
+      </div>
+      <div class="sess-status" id="lon-status">Closed</div>
+    </div>
+    <div class="sess-card" id="ny-card">
+      <div class="sess-icon">🗽</div>
+      <div class="sess-info">
+        <div class="sess-name">New York</div>
+        <div class="sess-time">13:00 – 21:00 UTC</div>
+      </div>
+      <div class="sess-status" id="ny-status">Closed</div>
+    </div>
+  </div>
+
+  <!-- Bias -->
+  <div class="bias-grid" id="biasGrid">
+    <div class="bias-card"><div class="skeleton" style="height:80px;border-radius:8px"></div></div>
+    <div class="bias-card"><div class="skeleton" style="height:80px;border-radius:8px"></div></div>
+    <div class="bias-card"><div class="skeleton" style="height:80px;border-radius:8px"></div></div>
+  </div>
+
+  <!-- Instrument Cards -->
+  <div class="inst-grid" id="mainGrid">
+    <div class="inst-card"><div class="skeleton" style="height:320px"></div></div>
+    <div class="inst-card"><div class="skeleton" style="height:320px"></div></div>
+    <div class="inst-card"><div class="skeleton" style="height:320px"></div></div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alerts-panel">
+    <div class="panel-header">
+      <div class="panel-title"><i class="ti ti-bolt" style="color:var(--blue)"></i> Active SMC Alerts <div class="alert-count-badge" id="alertCount">0</div></div>
+      <div style="font-size:9px;color:var(--t3);font-family:var(--font)">Based on real price action</div>
+    </div>
+    <div class="alerts-list" id="alertsList"><div class="no-alerts">Loading alerts...</div></div>
+  </div>
+
+</div><!-- /pane-screener -->
+
+<!-- ────────────────────────────────────────────────────
+     ③ TRADE JOURNAL PANE
+──────────────────────────────────────────────────── -->
+<div class="pane" id="pane-journal-app">
+  <!-- Sub-tabs -->
+  <div class="journal-tabs">
+    <button class="jtab active" onclick="switchJTab('jdashboard')">
+      <i class="ti ti-chart-bar" style="margin-right:4px"></i>Dashboard
+    </button>
+    <button class="jtab" onclick="switchJTab('jlog')">
+      <i class="ti ti-plus" style="margin-right:4px"></i>Log Trade
+    </button>
+    <button class="jtab" onclick="switchJTab('jtrades')">
+      <i class="ti ti-list" style="margin-right:4px"></i>History
+    </button>
+    <button class="jtab" onclick="switchJTab('janalysis')">
+      <i class="ti ti-chart-pie" style="margin-right:4px"></i>Analysis
+    </button>
+  </div>
+
+  <div class="journal-app-inner">
+
+    <!-- Dashboard -->
+    <div id="jdashboard" class="japp-section active">
+      <div class="j-metrics" id="jMetrics"></div>
+      <div class="j-chart-card">
+        <h3>Equity Curve</h3>
+        <div class="chart-wrap"><canvas id="equityChart" role="img" aria-label="Equity curve"></canvas></div>
+      </div>
+      <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);margin-bottom:10px">Recent trades</div>
+      <div id="recentTrades"></div>
+    </div>
+
+    <!-- Log Trade -->
+    <div id="jlog" class="japp-section">
+      <div class="j-form-card">
+        <h3>Log New Trade</h3>
+        <div class="form-grid">
+          <div class="field"><label>Date</label><input type="date" id="f-date"></div>
+          <div class="field"><label>Instrument</label>
+            <select id="f-inst"><option>XAUUSD (Gold)</option><option>EURUSD</option><option>GBPUSD</option></select>
+          </div>
+          <div class="field"><label>Direction</label>
+            <select id="f-dir"><option>Buy</option><option>Sell</option></select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Entry Price</label><input type="number" id="f-entry" placeholder="e.g. 2345.50" step="0.00001"></div>
+          <div class="field"><label>Stop Loss</label><input type="number" id="f-sl" placeholder="e.g. 2340.00" step="0.00001"></div>
+          <div class="field"><label>Take Profit</label><input type="number" id="f-tp" placeholder="e.g. 2356.00" step="0.00001"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Exit Price</label><input type="number" id="f-exit" placeholder="Actual exit" step="0.00001"></div>
+          <div class="field"><label>Lot Size</label><input type="number" id="f-lot" placeholder="e.g. 0.10" step="0.01"></div>
+          <div class="field"><label>Account Balance ($)</label><input type="number" id="f-balance" placeholder="e.g. 5000"></div>
+        </div>
+        <div class="form-grid two">
+          <div class="field"><label>SMC Setup</label>
+            <select id="f-setup">
+              <option>Order Block (OB)</option><option>Fair Value Gap (FVG)</option>
+              <option>Break of Structure (BOS)</option><option>Change of Character (CHoCH)</option>
+              <option>Liquidity Sweep</option><option>Breaker Block</option>
+              <option>Mitigation Block</option><option>Premium / Discount Zone</option>
+              <option>Inducement</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Session</label>
+            <select id="f-session"><option>London</option><option>New York</option><option>London–NY Overlap</option><option>Asian</option></select>
+          </div>
+        </div>
+        <div class="form-grid two">
+          <div class="field"><label>Discipline / Emotion (1–5)</label>
+            <select id="f-emotion">
+              <option value="5">5 — Very disciplined</option>
+              <option value="4">4 — Mostly disciplined</option>
+              <option value="3">3 — Neutral</option>
+              <option value="2">2 — Slightly impulsive</option>
+              <option value="1">1 — Revenge / FOMO trade</option>
+            </select>
+          </div>
+          <div class="field"><label>Result</label>
+            <select id="f-result"><option>Win</option><option>Loss</option><option>Breakeven</option></select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:6px">
+          <label>Notes — What did you see? Why this trade? What happened?</label>
+          <textarea id="f-notes" placeholder="e.g. Gold swept Asian lows, CHoCH confirmed, entered on 15m OB..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" onclick="saveTrade()"><i class="ti ti-plus"></i> Save Trade</button>
+          <button class="btn" onclick="clearTradeForm()">Clear</button>
+        </div>
+        <div class="save-msg" id="save-msg"><i class="ti ti-check"></i> Trade saved successfully!</div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div id="jtrades" class="japp-section">
+      <div class="filter-row">
+        <select id="filter-inst" onchange="renderHistory()"><option value="">All instruments</option><option>XAUUSD (Gold)</option><option>EURUSD</option><option>GBPUSD</option></select>
+        <select id="filter-result" onchange="renderHistory()"><option value="">All results</option><option>Win</option><option>Loss</option><option>Breakeven</option></select>
+        <select id="filter-setup" onchange="renderHistory()">
+          <option value="">All setups</option>
+          <option>Order Block (OB)</option><option>Fair Value Gap (FVG)</option>
+          <option>Break of Structure (BOS)</option><option>Change of Character (CHoCH)</option>
+          <option>Liquidity Sweep</option><option>Breaker Block</option>
+          <option>Mitigation Block</option><option>Premium / Discount Zone</option>
+          <option>Inducement</option><option>Other</option>
+        </select>
+        <select id="filter-session" onchange="renderHistory()"><option value="">All sessions</option><option>London</option><option>New York</option><option>London–NY Overlap</option><option>Asian</option></select>
+      </div>
+      <div id="history-table"></div>
+    </div>
+
+    <!-- Analysis -->
+    <div id="janalysis" class="japp-section">
+      <div id="analysis-content"></div>
+    </div>
+
+  </div>
+</div><!-- /pane-journal-app -->
+
+</main>
+</div><!-- /shell -->
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// SECTION NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+let screenerInitialized = false;
+
+function gotoSection(name, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  if (name === 'screener' && !screenerInitialized) {
+    screenerInitialized = true;
+    initScreener();
+  }
+  if (name === 'journal-app') {
+    renderJDashboard();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ① DASHBOARD — DAILY OS
+// ═══════════════════════════════════════════════════════════════
+const D_KEY = 'dailyos_v6';
+const today = () => new Date().toISOString().slice(0,10);
+
+const DEFAULT_CATS = [
+  { id:'prayer', label:'Prayer & Morning', color:'var(--prayer)', fixed:true, open:true,
+    tasks:[{id:'p1',name:'Prayer & Bible Study',done:false},{id:'p2',name:'Review Goals & Plan Day',done:false}]},
+  { id:'work', label:'Work', color:'var(--work)', fixed:false, open:true,
+    tasks:[{id:'w1',name:'Deep Work Session 1',done:false},{id:'w2',name:'Deep Work Session 2',done:false}]},
+  { id:'learn', label:'Learning', color:'var(--learn)', fixed:false, open:true,
+    tasks:[{id:'l1',name:'Read for 30 minutes',done:false},{id:'l2',name:'Study / Course work',done:false}]},
+  { id:'mindset', label:'Personal & Mindset', color:'var(--mindset)', fixed:false, open:true,
+    tasks:[{id:'ms1',name:'Journaling',done:false}]},
+];
+
+let DS = {
+  date: today(), cats: JSON.parse(JSON.stringify(DEFAULT_CATS)),
+  history:{}, focus:{sessions:0,mins:0,log:[]},
+  journal:{today:'',entries:[]},
+};
+
+function loadDS() {
+  try {
+    const raw = localStorage.getItem(D_KEY);
+    if(!raw) return;
+    const sv = JSON.parse(raw);
+    if(sv.history) DS.history = sv.history;
+    if(sv.journal) DS.journal = sv.journal;
+    if(sv.date === today()) {
+      if(sv.cats) DS.cats = sv.cats;
+      if(sv.focus) DS.focus = sv.focus;
+    } else {
+      DS.date = today();
+      DS.focus = {sessions:0,mins:0,log:[]};
+      if(sv.cats) DS.cats = sv.cats.map(c=>({...c,open:true,tasks:c.tasks.map(t=>({...t,done:false}))}));
+      if(sv.journal?.today?.trim()) {
+        DS.journal.entries = [{date:sv.date,text:sv.journal.today},...(sv.journal.entries||[])].slice(0,30);
+      }
+      DS.journal.today = '';
+      saveDS();
+    }
+  } catch(e){console.warn(e);}
+}
+
+function saveDS() {
+  if(calcScore()>=80) DS.history[today()] = true;
+  localStorage.setItem(D_KEY, JSON.stringify(DS));
+  document.getElementById('sb-streak').textContent = calcStreak();
+}
+
+const QUOTES=[
+  "Your only real competition is the person you were yesterday.",
+  "Get your own life in order before trying to fix the world around you.",
+  "Pursue what is meaningful, not what is merely comfortable.",
+  "Treat yourself the way you would treat someone you are truly responsible for helping.",
+  "Growth comes from voluntarily facing what you fear. Comfort is a trap disguised as safety.",
+  "Every failure is an education. What matters is that you get back up, wiser than before.",
+  "Discipline is not restriction — it is the foundation of every meaningful freedom.",
+  "The antidote to chaos is the person who faces difficulty with clear eyes and acts anyway.",
+  "Do your duty today, and the future tends to take care of itself.",
+  "You are not doomed to be who you are today. The person you are is not the person you have to be tomorrow.",
+  "Make friends with people who genuinely want the best for you.",
+  "Notice what is bothering you most, and then do something about it.",
+  "Every day is a chance to become someone better than you were the day before.",
+  "The thing you keep putting off is usually the most important thing. Do the hard thing first.",
+  "You contain depths you have not yet discovered. Assume you are more capable than you currently believe.",
+  "Work as hard as you can on at least one thing and see what you become.",
+  "Resentment is a poison you drink yourself. Build something instead.",
+  "Stop waiting for permission to become who you know you should be.",
+  "Suffering is the price of existence. Meaning is what you choose to do with the suffering you are given.",
+  "Set your sights on the best version of what you could possibly become. Aim high.",
+];
+let quoteIdx = Math.floor(Math.random() * QUOTES.length);
+
+function renderQuote(){document.getElementById('qc-text').textContent=QUOTES[quoteIdx];}
+function nextQuote(){
+  quoteIdx=(quoteIdx+1)%QUOTES.length;
+  const el=document.getElementById('qc-text');
+  el.style.opacity='0';el.style.transform='translateY(4px)';
+  setTimeout(()=>{el.textContent=QUOTES[quoteIdx];el.style.transition='all .3s';el.style.opacity='1';el.style.transform='translateY(0)';},180);
+}
+
+function allTasks(){return DS.cats.flatMap(c=>c.tasks);}
+function calcScore(){const all=allTasks();return all.length?Math.round(all.filter(t=>t.done).length/all.length*100):0;}
+
+const ARC_C=2*Math.PI*90, ARC_LEN=ARC_C*0.75;
+const WORDS=['Begin','Building','Focused','Halfway','Strong','Almost!','Done! 🙌'];
+
+function renderArc(){
+  const pct=calcScore(), fill=ARC_LEN*(pct/100), gap=ARC_C-fill;
+  document.getElementById('arc-fill').setAttribute('stroke-dasharray',`${fill.toFixed(1)} ${gap.toFixed(1)}`);
+  document.getElementById('arc-pct').textContent=pct+'%';
+  document.getElementById('arc-word').textContent=WORDS[Math.min(6,Math.floor(pct/100*6))];
+}
+
+function calcStreak(){
+  let n=0, d=new Date();
+  while(true){const k=d.toISOString().slice(0,10);if(DS.history[k]||(k===today()&&calcScore()>=80)){n++;d.setDate(d.getDate()-1);}else break;}
+  return n;
+}
+
+function renderHeroStats(){
+  const all=allTasks(), done=all.filter(t=>t.done).length, pct=all.length?Math.round(done/all.length*100):0;
+  document.getElementById('hp-fill').style.width=pct+'%';
+  document.getElementById('hp-done').textContent=done+' done';
+  document.getElementById('hp-total').textContent=all.length+' total';
+}
+
+function renderWeek(){
+  const el=document.getElementById('week-dots'), days=['M','T','W','T','F','S','S'];
+  el.innerHTML='';
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const key=d.toISOString().slice(0,10), isToday=key===today();
+    const isDone=key!==today()?!!DS.history[key]:calcScore()>=80;
+    const dow=(d.getDay()+6)%7;
+    const wr=document.createElement('div');wr.className='wd-wrap';
+    wr.innerHTML=`<div class="wd-lbl">${days[dow]}</div><div class="wd${isDone?' done':''}${isToday?' today':''}"></div>`;
+    el.appendChild(wr);
+  }
+}
+
+function renderHeader(){
+  const now=new Date(), h=now.getHours();
+  const greet=h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('h-greeting').textContent=greet;
+  document.getElementById('h-date').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('sb-date').textContent=now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('j-date-hd').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('j-sub').textContent='Your daily reflection — '+now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('sb-streak').textContent=calcStreak();
+}
+
+function renderTasks(){
+  const area=document.getElementById('tasks-area');
+  area.innerHTML='';
+  DS.cats.forEach((cat,ci)=>{
+    const done=cat.tasks.filter(t=>t.done).length, total=cat.tasks.length;
+    const sec=document.createElement('div');sec.className='task-section';
+    const bodyH=total*40+38;
+    sec.innerHTML=`
+      <div class="ts-header${cat.open?' open':''}" onclick="toggleSection(${ci})">
+        <div class="ts-color-bar" style="background:${cat.color}"></div>
+        <div class="ts-name">${cat.label}</div>
+        <div class="ts-prog">${done}/${total}</div>
+        <span class="ts-chevron">▾</span>
+      </div>
+      <div class="ts-body${cat.open?'':' collapsed'}" id="ts-body-${ci}" style="max-height:${cat.open?bodyH+'px':'0'}">
+        ${cat.tasks.map((t,ti)=>`
+          <div class="task-row${t.done?' done':''}" onclick="toggleTask(${ci},${ti})" style="--ac:${cat.color}">
+            <div class="tcheck"></div>
+            <div class="tname">${t.name}</div>
+            ${!cat.fixed?`<button class="tdel" onclick="event.stopPropagation();delTask(${ci},${ti})">×</button>`:''}
+          </div>`).join('')}
+        <div class="add-task-row">
+          <span class="add-icon">+</span>
+          <input class="add-inp" type="text" placeholder="Add task…" maxlength="70"
+            onkeydown="if(event.key==='Enter')addTask(${ci},this)"/>
+        </div>
+      </div>`;
+    area.appendChild(sec);
+  });
+  renderArc();renderHeroStats();renderWeek();renderMiniDots();
+}
+
+function toggleSection(ci){DS.cats[ci].open=!DS.cats[ci].open;saveDS();renderTasks();}
+function toggleTask(ci,ti){
+  const t=DS.cats[ci].tasks[ti];t.done=!t.done;saveDS();renderTasks();
+  if(t.done&&DS.cats[ci].tasks.every(t=>t.done))toast(DS.cats[ci].label+' complete! 🎉',DS.cats[ci].color);
+  if(calcScore()===100)toast('All tasks done! Outstanding day 🙏','var(--blue)');
+}
+function addTask(ci,inp){const name=inp.value.trim();if(!name)return;DS.cats[ci].tasks.push({id:Date.now()+'',name,done:false});inp.value='';saveDS();renderTasks();}
+function delTask(ci,ti){DS.cats[ci].tasks.splice(ti,1);saveDS();renderTasks();}
+
+// Focus Timer
+const CIRC_T=2*Math.PI*73;
+let TM={fMin:50,bMin:10,sec:3000,total:3000,running:false,iv:null,isBreak:false};
+
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function updateRing(){
+  const disp=fmtTime(TM.sec), offset=CIRC_T*(1-TM.sec/TM.total);
+  const ring=document.getElementById('t-ring');
+  ring.style.strokeDashoffset=offset;
+  ring.style.stroke=TM.isBreak?'var(--learn)':'var(--blue)';
+  document.getElementById('t-disp').textContent=disp;
+  document.getElementById('t-lbl').textContent=TM.isBreak?'Break ☕':'Deep work 🎯';
+  document.getElementById('mt-disp').textContent=disp;
+  let si=0;if(TM.running&&!TM.isBreak)si=2;else if(TM.running&&TM.isBreak)si=3;else if(!TM.running&&TM.sec<TM.total)si=1;
+  const statusMap=['Ready — '+TM.fMin+' min deep work','⏸ Paused','▶ Running — '+TM.fMin+'m focus','☕ Break time'];
+  document.getElementById('mt-status').textContent=statusMap[si];
+  const mb=document.getElementById('mt-btn');
+  mb.textContent=TM.running?'⏸ Pause':'▶ '+(TM.sec<TM.total&&!TM.running?'Resume':'Start');
+}
+function startTick(){
+  TM.iv=setInterval(()=>{
+    TM.sec--;
+    if(TM.sec<0){
+      if(!TM.isBreak){
+        DS.focus.sessions++;DS.focus.mins+=TM.fMin;
+        const task=document.getElementById('t-task').value.trim();
+        if(task)DS.focus.log.unshift({time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),task,mins:TM.fMin});
+        toast('Session '+DS.focus.sessions+' complete! Take a break.','var(--learn)');
+        TM.isBreak=true;TM.sec=TM.bMin*60;TM.total=TM.sec;
+      } else {
+        TM.isBreak=false;TM.sec=TM.fMin*60;TM.total=TM.sec;
+        toast('Break over — back to work!','var(--blue)');
+      }
+      saveDS();renderFocusStats();renderFocusLog();renderSessions();renderMiniDots();
+    }
+    updateRing();
+  },1000);
+}
+function toggleTimer(){if(TM.running){clearInterval(TM.iv);TM.running=false;}else{TM.running=true;startTick();}document.getElementById('t-start-btn').textContent=TM.running?'⏸ Pause':'▶ Resume';updateRing();}
+function miniToggle(){if(TM.running){clearInterval(TM.iv);TM.running=false;}else{TM.running=true;startTick();}document.getElementById('t-start-btn').textContent=TM.running?'⏸ Pause':'▶ Resume';updateRing();}
+function resetTimer(){clearInterval(TM.iv);TM.running=false;TM.isBreak=false;TM.sec=TM.fMin*60;TM.total=TM.sec;document.getElementById('t-start-btn').textContent='▶ Start';updateRing();}
+function miniReset(){resetTimer();}
+function skipBreak(){clearInterval(TM.iv);TM.running=false;if(!TM.isBreak){const p=Math.round((TM.fMin*60-TM.sec)/60);if(p>0){DS.focus.sessions++;DS.focus.mins+=p;saveDS();renderFocusStats();renderSessions();renderMiniDots();}}TM.isBreak=true;TM.sec=TM.bMin*60;TM.total=TM.sec;document.getElementById('t-start-btn').textContent='▶ Start';updateRing();}
+function setMode(f,b,el){clearInterval(TM.iv);TM.running=false;TM.isBreak=false;TM.fMin=f;TM.bMin=b;TM.sec=f*60;TM.total=TM.sec;document.querySelectorAll('.mpill').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById('t-start-btn').textContent='▶ Start';updateRing();}
+function renderFocusStats(){document.getElementById('f-sessions').textContent=DS.focus.sessions;document.getElementById('f-mins').textContent=DS.focus.mins;}
+function renderSessions(){const n=Math.max(DS.focus.sessions,4);document.getElementById('sdots').innerHTML=Array.from({length:n},(_,i)=>`<div class="sdot${i<DS.focus.sessions?' done':''}"></div>`).join('');}
+function renderMiniDots(){const n=Math.max(DS.focus.sessions,4);document.getElementById('mt-sdots').innerHTML=Array.from({length:n},(_,i)=>`<div class="mt-sdot${i<DS.focus.sessions?' done':''}"></div>`).join('');}
+function renderFocusLog(){const el=document.getElementById('f-log');if(!DS.focus.log.length){el.innerHTML='<div class="log-empty">Start your first session</div>';return;}el.innerHTML=DS.focus.log.slice(0,8).map(l=>`<div class="log-row"><span class="log-time">${l.time}</span><span class="log-task">${l.task}</span><span class="log-dur">${l.mins}m</span></div>`).join('');}
+
+// Journal (personal)
+function initJournal(){
+  const area=document.getElementById('j-area');
+  area.value=DS.journal.today||'';
+  renderWordCount();renderPastEntries();
+  area.addEventListener('input',()=>{DS.journal.today=area.value;renderWordCount();});
+  setInterval(()=>{if(DS.journal.today.trim())saveDS();},30000);
+}
+function renderWordCount(){const txt=document.getElementById('j-area').value.trim();const w=txt?txt.split(/\s+/).length:0;document.getElementById('j-wc').textContent=w+' word'+(w!==1?'s':'');}
+function saveJournal(){
+  const txt=document.getElementById('j-area').value.trim();
+  if(!txt){toast('Nothing to save yet','var(--t2)');return;}
+  DS.journal.today=txt;
+  const ex=DS.journal.entries.find(e=>e.date===today());
+  if(ex)ex.text=txt;else DS.journal.entries.unshift({date:today(),text:txt});
+  DS.journal.entries=DS.journal.entries.slice(0,30);
+  saveDS();renderPastEntries();toast('Entry saved ✓','var(--learn)');
+}
+function renderPastEntries(){
+  const el=document.getElementById('past-entries');
+  const entries=DS.journal.entries.filter(e=>e.date!==today());
+  if(!entries.length){el.innerHTML='<div class="pe-empty">No past entries yet.</div>';return;}
+  el.innerHTML=entries.slice(0,10).map(e=>{
+    const d=new Date(e.date+'T12:00:00');
+    const dl=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    return `<div class="pe"><div class="pe-date">${dl}</div><div class="pe-preview">${e.text}</div></div>`;
+  }).join('');
+}
+
+// Sub-nav
+function gotoDash(name, btn){
+  document.querySelectorAll('.dash-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('dpane-'+name).classList.add('active');
+  document.querySelectorAll('.dash-tab').forEach((b,i)=>b.classList.toggle('active',i===['today','focus','journal'].indexOf(name)));
+}
+
+// Toast
+function toast(msg,color='var(--blue)'){
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML=`<div class="toast-dot" style="background:${color}"></div>${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300);},2600);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ② SMC SCREENER
+// ═══════════════════════════════════════════════════════════════
+const API_KEY='924e21c196174292a4eca27d9ba97d29';
+const BASE_URL='https://api.twelvedata.com';
+const PROXIES=[
+  url=>`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  url=>`https://corsproxy.io/?${encodeURIComponent(url)}`,
+  url=>url
+];
+const INSTRUMENTS={
+  GOLD:{id:'GOLD',symbol:'XAU/USD',label:'GOLD',cls:'gold',pair:'pair-gold',decimals:2},
+  EURUSD:{id:'EURUSD',symbol:'EUR/USD',label:'EURUSD',cls:'eurusd',pair:'pair-eu',decimals:5},
+  GBPUSD:{id:'GBPUSD',symbol:'GBP/USD',label:'GBPUSD',cls:'gbpusd',pair:'pair-gb',decimals:5}
+};
+const TF_MAP={'D1':'1day','4H':'4h','1H':'1h','15M':'15min'};
+const TF_ORDER=['D1','4H','1H','15M'];
+let priceData={}, ohlcData={}, activeTab={GOLD:'1H',EURUSD:'1H',GBPUSD:'1H'};
+
+async function apiFetch(url){
+  for(let i=0;i<PROXIES.length;i++){
+    try{const r=await fetch(PROXIES[i](url));if(!r.ok)throw new Error(`HTTP ${r.status}`);return await r.json();}
+    catch(e){if(i===PROXIES.length-1)throw e;}
+  }
+}
+async function fetchQuote(symbol){const d=await apiFetch(`${BASE_URL}/quote?symbol=${symbol}&apikey=${API_KEY}`);if(d.close)return{price:parseFloat(d.close),prev_close:parseFloat(d.previous_close),change:parseFloat(d.percent_change)};throw new Error(d.message||'Quote failed');}
+async function fetchOHLC(symbol,interval,count=50){const d=await apiFetch(`${BASE_URL}/time_series?symbol=${symbol}&interval=${interval}&outputsize=${count}&apikey=${API_KEY}`);if(d.values)return d.values.map(v=>({o:parseFloat(v.open),h:parseFloat(v.high),l:parseFloat(v.low),c:parseFloat(v.close),dt:v.datetime})).reverse();throw new Error(d.message||'OHLC failed');}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+
+function findSwings(candles,lookback=5){
+  const highs=[],lows=[];
+  for(let i=lookback;i<candles.length-lookback;i++){
+    let isHigh=true,isLow=true;
+    for(let j=i-lookback;j<=i+lookback;j++){if(j===i)continue;if(candles[j].h>=candles[i].h)isHigh=false;if(candles[j].l<=candles[i].l)isLow=false;}
+    if(isHigh)highs.push({idx:i,price:candles[i].h});if(isLow)lows.push({idx:i,price:candles[i].l});
+  }
+  return{highs,lows};
+}
+function detectBOS(candles){if(candles.length<20)return{type:'Insufficient data',dir:'neutral'};const{highs,lows}=findSwings(candles,3);const last=candles[candles.length-1];const prevHigh=highs.length>=2?highs[highs.length-2]:null;const prevLow=lows.length>=2?lows[lows.length-2]:null;if(prevHigh&&last.c>prevHigh.price)return{type:'BOS Bullish',dir:'bull'};if(prevLow&&last.c<prevLow.price)return{type:'BOS Bearish',dir:'bear'};if(highs.length&&lows.length){const lastH=highs[highs.length-1],lastL=lows[lows.length-1];if(lastH.idx>lastL.idx&&last.c>lastH.price)return{type:'CHoCH Bullish',dir:'bull'};if(lastL.idx>lastH.idx&&last.c<lastL.price)return{type:'CHoCH Bearish',dir:'bear'};}return{type:'Consolidating',dir:'neutral'};}
+function detectOB(candles){if(candles.length<10)return{type:'No OB nearby',dir:'neutral'};const last=candles[candles.length-1];for(let i=candles.length-3;i>=Math.max(0,candles.length-15);i--){const c=candles[i],next=candles[i+1];if(c.c<c.o&&next.c>next.o&&(next.c-next.o)>(next.h-next.l)*.6){if(last.l<=c.h&&last.l>=c.l)return{type:'Bullish OB',dir:'bull',level:c.h,low:c.l};}if(c.c>c.o&&next.c<next.o&&(next.o-next.c)>(next.h-next.l)*.6){if(last.h>=c.l&&last.h<=c.h)return{type:'Bearish OB',dir:'bear',level:c.l,high:c.h};}}return{type:'No OB nearby',dir:'neutral'};}
+function detectFVG(candles){if(candles.length<5)return{type:'No FVG',dir:'neutral'};for(let i=candles.length-1;i>=Math.max(2,candles.length-20);i--){const c1=candles[i-2],c3=candles[i];if(c3.l>c1.h)return{type:'Bullish FVG',dir:'bull'};if(c3.h<c1.l)return{type:'Bearish FVG',dir:'bear'};}return{type:'No FVG',dir:'neutral'};}
+function detectZone(candles,currentPrice){if(candles.length<10)return{zone:'Unknown',pct:50};const highs=candles.map(c=>c.h),lows=candles.map(c=>c.l);const rangeH=Math.max(...highs),rangeL=Math.min(...lows);const range=rangeH-rangeL;if(range===0)return{zone:'Equilibrium',pct:50};const pct=((currentPrice-rangeL)/range)*100;return{zone:pct>62.5?'Premium':pct<37.5?'Discount':'Equilibrium',pct:Math.min(95,Math.max(5,pct))};}
+function detectLiquidity(candles){if(candles.length<10)return'Scanning...';const{highs,lows}=findSwings(candles,3);const last=candles[candles.length-1];if(highs.length&&last.h>highs[highs.length-1]?.price)return'BSL Swept';if(lows.length&&last.l<lows[lows.length-1]?.price)return'SSL Swept';if(highs.length)return'BSL Above';return'SSL Below';}
+function analyzeTF(instId,tf,price){const key=`${instId}_${tf}`;const candles=ohlcData[key];if(!candles||candles.length<10)return{bos:{type:'Loading...',dir:'neutral'},ob:{type:'Loading...',dir:'neutral'},fvg:{type:'Loading...',dir:'neutral'},zone:{zone:'—',pct:50},liquidity:'Loading...',bias:'Neutral',bullPoints:0};const bos=detectBOS(candles);const ob=detectOB(candles);const fvg=detectFVG(candles);const zone=detectZone(candles,price);const liquidity=detectLiquidity(candles);let pts=0;if(bos.dir==='bull')pts+=2;if(bos.dir==='bear')pts-=2;if(ob.dir==='bull')pts+=1;if(ob.dir==='bear')pts-=1;if(fvg.dir==='bull')pts+=1;if(fvg.dir==='bear')pts-=1;if(zone.zone==='Discount')pts+=1;if(zone.zone==='Premium')pts-=1;return{bos,ob,fvg,zone,liquidity,bias:pts>=2?'Bullish':pts<=-2?'Bearish':'Neutral',bullPoints:pts};}
+
+function updateSessionUI(){
+  const now=new Date();const h=now.getUTCHours()+now.getUTCMinutes()/60;
+  document.getElementById('clockDisplay').textContent=`${String(now.getUTCHours()).padStart(2,'0')}:${String(now.getUTCMinutes()).padStart(2,'0')} UTC`;
+  const s={preLondon:h>=6&&h<8,london:h>=8&&h<16,newYork:h>=13&&h<21};
+  const set=(statusId,cardId,open)=>{
+    document.getElementById(statusId).textContent=open?'OPEN':'CLOSED';
+    document.getElementById(statusId).className='sess-status '+(open?'open':'closed');
+    document.getElementById(cardId).className='sess-card'+(open?' active':'');
+  };
+  set('prelon-status','prelon-card',s.preLondon);set('lon-status','lon-card',s.london);set('ny-status','ny-card',s.newYork);
+  const anyOpen=s.preLondon||s.london||s.newYork;
+  document.getElementById('sessionBadge').className='session-badge'+(anyOpen?' active':'');
+  const t=document.getElementById('sessionText');
+  if(s.london&&s.newYork)t.textContent='London / NY Overlap';
+  else if(s.london)t.textContent='London Session';
+  else if(s.newYork)t.textContent='New York Session';
+  else if(s.preLondon)t.textContent='Pre-London Session';
+  else t.textContent='Off Hours';
+}
+
+function sigCls(dir){return dir==='bull'?'sig-bull':dir==='bear'?'sig-bear':'sig-neutral';}
+function arrow(dir){return dir==='bull'?'▲':dir==='bear'?'▼':'◉';}
+
+function renderBias(){
+  const c=document.getElementById('biasGrid');c.innerHTML='';
+  Object.values(INSTRUMENTS).forEach(inst=>{
+    const pd=priceData[inst.id];const price=pd?pd.price:null;
+    if(!price){c.innerHTML+=`<div class="bias-card"><div class="skeleton" style="height:80px;border-radius:8px"></div></div>`;return;}
+    let total=0;TF_ORDER.forEach(tf=>{total+=analyzeTF(inst.id,tf,price).bullPoints;});
+    const bias=total>=3?'Bullish':total<=-3?'Bearish':'Neutral';
+    const arrowChar=bias==='Bullish'?'↑':bias==='Bearish'?'↓':'→';
+    const cls=bias==='Bullish'?'bias-bull':bias==='Bearish'?'bias-bear':'bias-neut';
+    c.innerHTML+=`<div class="bias-card"><div class="bias-pair inst-name ${inst.cls}">${inst.label}</div><span class="bias-arrow">${arrowChar}</span><div class="bias-label ${cls}">${bias}</div><div class="bias-score">Score: ${total>0?'+':''}${total} across all TFs</div></div>`;
+  });
+}
+
+function renderInstCard(inst){
+  const pd=priceData[inst.id];const price=pd?pd.price:null;const tf=activeTab[inst.id];const a=price?analyzeTF(inst.id,tf,price):null;
+  const priceHTML=price?`<div class="price-main">${price.toFixed(inst.decimals===5?4:2)}</div><div class="price-change ${pd.change>=0?'bull':'bear'}">${pd.change>=0?'+':''}${pd.change?.toFixed(2)}%</div>`:`<div class="price-loading">Fetching...</div>`;
+  const tabsHTML=TF_ORDER.map(t=>`<div class="tf-tab ${t===tf?'active':''}" onclick="switchInstTab('${inst.id}','${t}')">${t}</div>`).join('');
+  const smcHTML=a?`
+    <div class="smc-section"><div class="smc-section-title">Structure</div>
+      <div class="signal-row"><div class="signal-label">📊 Market Structure</div><div class="signal-value ${sigCls(a.bos.dir)}">${arrow(a.bos.dir)} ${a.bos.type}</div></div>
+      <div class="signal-row"><div class="signal-label">💧 Liquidity</div><div class="signal-value ${a.liquidity.includes('Swept')?'sig-warn':'sig-neutral'}">${a.liquidity}</div></div>
+    </div>
+    <div class="smc-section"><div class="smc-section-title">Key Levels</div>
+      <div class="signal-row"><div class="signal-label">🧱 Order Block</div><div class="signal-value ${sigCls(a.ob.dir)}">${arrow(a.ob.dir)} ${a.ob.type}</div></div>
+      <div class="signal-row"><div class="signal-label">🕳️ Fair Value Gap</div><div class="signal-value ${sigCls(a.fvg.dir)}">${arrow(a.fvg.dir)} ${a.fvg.type}</div></div>
+    </div>
+    <div class="zone-bar">
+      <div class="zone-label">Premium / Discount Zone</div>
+      <div class="zone-track"><div class="zone-marker" style="left:${a.zone.pct}%"></div></div>
+      <div class="zone-labels"><span>Discount</span><span>Eq.</span><span>Premium</span></div>
+      <div class="zone-text" style="color:${a.zone.zone==='Premium'?'var(--amber)':a.zone.zone==='Discount'?'var(--teal)':'var(--t3)'}">
+        ${a.zone.zone==='Premium'?'⬆ Price in Premium — Watch for sells':a.zone.zone==='Discount'?'⬇ Price in Discount — Watch for buys':'◉ Price at Equilibrium'}
+      </div>
+    </div>
+    <div class="smc-section"><div class="smc-section-title">Bias · ${tf}</div>
+      <div class="signal-row"><div class="signal-label">🎯 Timeframe Bias</div><div class="signal-value ${a.bias==='Bullish'?'sig-bull':a.bias==='Bearish'?'sig-bear':'sig-neutral'}">${a.bias}</div></div>
+    </div>`:`<div class="skeleton" style="height:180px;border-radius:8px;margin:12px"></div>`;
+  return `<div class="inst-card" id="icard-${inst.id}"><div class="inst-header"><div class="inst-name ${inst.cls}">${inst.label}</div><div class="inst-price">${priceHTML}</div></div><div class="tf-tabs">${tabsHTML}</div><div class="smc-body">${smcHTML}</div></div>`;
+}
+
+function renderAllCards(){document.getElementById('mainGrid').innerHTML=Object.values(INSTRUMENTS).map(i=>renderInstCard(i)).join('');}
+function switchInstTab(instId,tf){activeTab[instId]=tf;const inst=INSTRUMENTS[instId];const card=document.getElementById('icard-'+instId);if(card)card.outerHTML=renderInstCard(inst);}
+
+function renderAlerts(){
+  const alerts=[];
+  Object.values(INSTRUMENTS).forEach(inst=>{
+    const pd=priceData[inst.id];if(!pd)return;const price=pd.price;
+    TF_ORDER.forEach(tf=>{
+      const a=analyzeTF(inst.id,tf,price);
+      if(a.ob.dir!=='neutral')alerts.push({priority:tf==='D1'||tf==='4H'?'high':'med',icon:a.ob.dir==='bull'?'🟢':'🔴',pair:inst.label,pairCls:inst.pair,title:`${tf} ${a.ob.type}`,desc:`${inst.label} at a ${tf} ${a.ob.type}. ${a.zone.zone==='Discount'&&a.ob.dir==='bull'?'Discount zone confluence — high probability.':a.zone.zone==='Premium'&&a.ob.dir==='bear'?'Premium zone confluence — high probability.':'Watch for confirmation.'}`,time:'Live'});
+      if(a.fvg.dir!=='neutral')alerts.push({priority:'med',icon:a.fvg.dir==='bull'?'🟦':'🟥',pair:inst.label,pairCls:inst.pair,title:`${tf} ${a.fvg.type}`,desc:`Unfilled ${a.fvg.type} on ${inst.label} ${tf}. Price may retrace to fill.`,time:'Live'});
+      if(a.bos.dir!=='neutral')alerts.push({priority:tf==='D1'?'high':'low',icon:a.bos.dir==='bull'?'📈':'📉',pair:inst.label,pairCls:inst.pair,title:`${tf} ${a.bos.type}`,desc:`${inst.label} confirmed ${a.bos.type} on ${tf}. Look for pullback entries.`,time:'Live'});
+    });
+  });
+  alerts.sort((a,b)=>({high:0,med:1,low:2}[a.priority]-{high:0,med:1,low:2}[b.priority]));
+  const top=alerts.slice(0,8);
+  document.getElementById('alertCount').textContent=top.length;
+  const list=document.getElementById('alertsList');
+  if(!top.length){list.innerHTML='<div class="no-alerts">No significant SMC setups detected currently.</div>';return;}
+  list.innerHTML=top.map((al,i)=>`<div class="alert-item priority-${al.priority}" style="animation-delay:${i*.05}s"><div class="alert-icon">${al.icon}</div><div class="alert-content"><div class="alert-title"><span class="${al.pairCls} alert-pair">${al.pair}</span>${al.title}</div><div class="alert-desc">${al.desc}</div></div><div class="alert-time">${al.time}</div></div>`).join('');
+}
+
+function setStatus(state,msg){
+  document.getElementById('statusDot').className='status-dot '+(state==='ok'?'ok':state==='err'?'err':'loading');
+  document.getElementById('statusText').innerHTML=msg;
+}
+
+async function screenerRefresh(){
+  const btn=document.getElementById('refreshBtn');
+  btn.classList.add('spinning');btn.disabled=true;
+  setStatus('loading','Fetching live prices from Twelve Data...');
+  try{
+    ohlcData={};
+    const results={};
+    for(const inst of Object.values(INSTRUMENTS)){
+      try{results[inst.id]=await fetchQuote(inst.symbol);await delay(300);}
+      catch(e){console.error(e);results[inst.id]=null;}
+    }
+    priceData=results;
+    setStatus('loading','Fetching OHLC data for SMC analysis...');
+    for(const inst of Object.values(INSTRUMENTS)){
+      for(const[tfLabel,tfApi] of Object.entries(TF_MAP)){
+        const key=`${inst.id}_${tfLabel}`;
+        if(!ohlcData[key]){try{ohlcData[key]=await fetchOHLC(inst.symbol,tfApi,50);await delay(400);}catch(e){ohlcData[key]=null;}}
+      }
+    }
+    renderBias();renderAllCards();renderAlerts();updateSessionUI();
+    document.getElementById('lastUpdate').textContent=`Last updated: ${new Date().toLocaleTimeString()}`;
+    const failed=Object.values(priceData).filter(v=>!v).length;
+    if(failed>0)setStatus('err',`⚠️ ${failed} instrument(s) failed. Check API or try again.`);
+    else setStatus('ok','✅ Live prices loaded · Gold · EURUSD · GBPUSD');
+  }catch(e){setStatus('err',`❌ Error: ${e.message}`);}
+  btn.classList.remove('spinning');btn.disabled=false;
+}
+
+async function initScreener(){
+  updateSessionUI();
+  setInterval(updateSessionUI,30000);
+  await delay(1200);
+  document.getElementById('sl-text').textContent='FETCHING LIVE PRICES...';
+  await screenerRefresh();
+  document.getElementById('screenLoading').classList.add('hide');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ③ TRADING JOURNAL
+// ═══════════════════════════════════════════════════════════════
+const J_KEY='smc_journal_v1';
+let trades=JSON.parse(localStorage.getItem(J_KEY)||'[]');
+let equityChart=null;
+
+function saveJ(){localStorage.setItem(J_KEY,JSON.stringify(trades));}
+
+function switchJTab(id){
+  document.querySelectorAll('.jtab').forEach((t,i)=>t.classList.toggle('active',['jdashboard','jlog','jtrades','janalysis'][i]===id));
+  document.querySelectorAll('.japp-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='jdashboard')renderJDashboard();
+  if(id==='jtrades')renderHistory();
+  if(id==='janalysis')renderAnalysis();
+}
+
+function getPipValue(inst){return inst.includes('Gold')?1:10;}
+function calcPnl(t){const dir=t.direction==='Buy'?1:-1;const move=(parseFloat(t.exit)-parseFloat(t.entry))*dir;return parseFloat((move*parseFloat(t.lot)*getPipValue(t.instrument)*100).toFixed(2));}
+function calcRR(t){const dir=t.direction==='Buy'?1:-1;const risk=(parseFloat(t.entry)-parseFloat(t.sl))*dir;const reward=(parseFloat(t.exit)-parseFloat(t.entry))*dir;if(risk<=0)return 0;return parseFloat((reward/risk).toFixed(2));}
+
+function saveTrade(){
+  const entry=parseFloat(document.getElementById('f-entry').value);
+  const sl=parseFloat(document.getElementById('f-sl').value);
+  const exit=parseFloat(document.getElementById('f-exit').value);
+  const lot=parseFloat(document.getElementById('f-lot').value);
+  if(!entry||!sl||!exit||!lot){alert('Please fill in Entry, Stop Loss, Exit and Lot Size.');return;}
+  const t={
+    id:Date.now(),date:document.getElementById('f-date').value||new Date().toISOString().split('T')[0],
+    instrument:document.getElementById('f-inst').value,direction:document.getElementById('f-dir').value,
+    entry,sl,tp:parseFloat(document.getElementById('f-tp').value)||0,exit,lot,
+    balance:parseFloat(document.getElementById('f-balance').value)||0,
+    setup:document.getElementById('f-setup').value,session:document.getElementById('f-session').value,
+    emotion:parseInt(document.getElementById('f-emotion').value),result:document.getElementById('f-result').value,
+    notes:document.getElementById('f-notes').value
+  };
+  t.pnl=calcPnl(t);t.rr=calcRR(t);
+  trades.unshift(t);saveJ();
+  const msg=document.getElementById('save-msg');msg.style.display='block';
+  setTimeout(()=>msg.style.display='none',2500);
+  toast('Trade logged! ✓','var(--green)');
+  clearTradeForm();renderJDashboard();
+}
+
+function clearTradeForm(){
+  ['f-entry','f-sl','f-tp','f-exit','f-lot','f-balance','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+}
+
+function renderJDashboard(){renderJMetrics();renderEquity();renderRecentTrades();}
+
+function renderJMetrics(){
+  const el=document.getElementById('jMetrics');
+  if(!trades.length){el.innerHTML='<p class="empty">No trades yet. Go to Log Trade to add your first trade.</p>';return;}
+  const wins=trades.filter(t=>t.result==='Win').length,losses=trades.filter(t=>t.result==='Loss').length;
+  const wr=((wins/trades.length)*100).toFixed(1);
+  const totalPnl=trades.reduce((s,t)=>s+t.pnl,0);
+  const avgRR=(trades.reduce((s,t)=>s+t.rr,0)/trades.length).toFixed(2);
+  const avgEmo=(trades.reduce((s,t)=>s+t.emotion,0)/trades.length).toFixed(1);
+  const gw=trades.filter(t=>t.pnl>0).reduce((s,t)=>s+t.pnl,0);
+  const gl=Math.abs(trades.filter(t=>t.pnl<0).reduce((s,t)=>s+t.pnl,0));
+  const pf=gl===0?'∞':(gw/gl).toFixed(2);
+  el.innerHTML=`
+    <div class="j-metric"><label>Total Trades</label><div class="val">${trades.length}</div></div>
+    <div class="j-metric"><label>Win Rate</label><div class="val ${parseFloat(wr)>=50?'green':'red'}">${wr}%</div></div>
+    <div class="j-metric"><label>Total P&L</label><div class="val ${totalPnl>=0?'green':'red'}">${totalPnl>=0?'+':''}$${totalPnl.toFixed(2)}</div></div>
+    <div class="j-metric"><label>Avg R:R</label><div class="val">${avgRR}</div></div>
+    <div class="j-metric"><label>Profit Factor</label><div class="val">${pf}</div></div>
+    <div class="j-metric"><label>Wins</label><div class="val green">${wins}</div></div>
+    <div class="j-metric"><label>Losses</label><div class="val red">${losses}</div></div>
+    <div class="j-metric"><label>Discipline</label><div class="val">${avgEmo}/5</div></div>`;
+}
+
+function renderEquity(){
+  const ctx=document.getElementById('equityChart');
+  if(!trades.length){if(equityChart){equityChart.destroy();equityChart=null;}return;}
+  const sorted=[...trades].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  let cum=0;
+  const labels=sorted.map(t=>t.date);
+  const data=sorted.map(t=>{cum+=t.pnl;return parseFloat(cum.toFixed(2));});
+  if(equityChart)equityChart.destroy();
+  equityChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:'Equity ($)',data,borderColor:'#3B82F6',backgroundColor:'rgba(59,130,246,0.07)',tension:.35,fill:true,pointRadius:4,pointBackgroundColor:'#3B82F6',pointBorderColor:'#09090E',pointBorderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#44424E',callback:v=>'$'+v}},x:{grid:{display:false},ticks:{color:'#44424E',maxTicksLimit:8,maxRotation:30}}}}});
+}
+
+function renderRecentTrades(){
+  const el=document.getElementById('recentTrades');const recent=trades.slice(0,6);
+  if(!recent.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="j-table-card"><table><thead><tr><th>Date</th><th>Pair</th><th>Direction</th><th>Setup</th><th>Session</th><th>R:R</th><th>P&L</th><th>Result</th></tr></thead><tbody>${recent.map(t=>`<tr><td>${t.date}</td><td style="font-weight:500">${t.instrument.split(' ')[0]}</td><td><span class="badge ${t.direction.toLowerCase()}">${t.direction}</span></td><td style="font-size:11px;color:var(--t2)">${t.setup}</td><td style="font-size:11px;color:var(--t2)">${t.session}</td><td>${t.rr}</td><td class="${t.pnl>=0?'pnl-pos':'pnl-neg'}">${t.pnl>=0?'+':''}$${t.pnl.toFixed(2)}</td><td><span class="badge ${t.result.toLowerCase()}">${t.result}</span></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderHistory(){
+  const el=document.getElementById('history-table');
+  const fi=document.getElementById('filter-inst').value,fr=document.getElementById('filter-result').value,fs=document.getElementById('filter-setup').value,fse=document.getElementById('filter-session').value;
+  let filtered=trades.filter(t=>(!fi||t.instrument===fi)&&(!fr||t.result===fr)&&(!fs||t.setup===fs)&&(!fse||t.session===fse));
+  if(!filtered.length){el.innerHTML='<p class="empty">No trades match the selected filters.</p>';return;}
+  el.innerHTML=`<div class="j-table-card"><table><thead><tr><th>Date</th><th>Pair</th><th>Dir</th><th>Entry</th><th>SL</th><th>Exit</th><th>Lot</th><th>Setup</th><th>Session</th><th>R:R</th><th>P&L</th><th>Disc</th><th>Result</th><th>Notes</th><th></th></tr></thead><tbody>${filtered.map(t=>`<tr><td>${t.date}</td><td style="font-weight:500">${t.instrument.split(' ')[0]}</td><td><span class="badge ${t.direction.toLowerCase()}">${t.direction}</span></td><td>${t.entry}</td><td style="color:var(--red)">${t.sl}</td><td>${t.exit}</td><td>${t.lot}</td><td style="font-size:11px;color:var(--t2);max-width:100px">${t.setup}</td><td style="font-size:11px;color:var(--t2)">${t.session}</td><td>${t.rr}</td><td class="${t.pnl>=0?'pnl-pos':'pnl-neg'}">${t.pnl>=0?'+':''}$${t.pnl.toFixed(2)}</td><td>${t.emotion}/5</td><td><span class="badge ${t.result.toLowerCase()}">${t.result}</span></td><td style="font-size:11px;color:var(--t2);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${t.notes}">${t.notes||'—'}</td><td><button class="btn danger" onclick="deleteTrade(${t.id})"><i class="ti ti-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function deleteTrade(id){if(!confirm('Delete this trade? This cannot be undone.'))return;trades=trades.filter(t=>t.id!==id);saveJ();renderHistory();renderJDashboard();}
+
+function renderAnalysis(){
+  const el=document.getElementById('analysis-content');
+  if(trades.length<2){el.innerHTML='<p class="empty">Log at least 2 trades to see your analysis.</p>';return;}
+  const group=key=>{const obj={};trades.forEach(t=>{const k=key(t);if(!obj[k])obj[k]={wins:0,count:0,pnl:0,rr:0};obj[k].count++;obj[k].pnl+=t.pnl;obj[k].rr+=t.rr;if(t.result==='Win')obj[k].wins++;});return obj;};
+  const bySetup=group(t=>t.setup),byInst=group(t=>t.instrument.split(' ')[0]),bySession=group(t=>t.session),byDir=group(t=>t.direction);
+  const makeRows=obj=>Object.entries(obj).sort((a,b)=>b[1].pnl-a[1].pnl).map(([k,v])=>`<div class="breakdown-row"><span>${k}</span><span>${((v.wins/v.count)*100).toFixed(0)}% WR · ${v.pnl>=0?'+':''}$${v.pnl.toFixed(0)} · ${v.count} trades</span></div>`).join('');
+  const bestSetup=Object.entries(bySetup).sort((a,b)=>b[1].pnl-a[1].pnl)[0];
+  const worstSetup=Object.entries(bySetup).sort((a,b)=>a[1].pnl-b[1].pnl)[0];
+  const bestSession=Object.entries(bySession).sort((a,b)=>b[1].pnl-a[1].pnl)[0];
+  const bestInst=Object.entries(byInst).sort((a,b)=>b[1].pnl-a[1].pnl)[0];
+  el.innerHTML=`
+    <div class="insight-banner">
+      <strong>Key Insights:</strong> &nbsp;
+      Best setup: <strong style="color:var(--blue)">${bestSetup[0]}</strong> &nbsp;·&nbsp;
+      Avoid: <strong style="color:var(--red)">${worstSetup[0]}</strong> &nbsp;·&nbsp;
+      Best session: <strong style="color:var(--green)">${bestSession[0]}</strong> &nbsp;·&nbsp;
+      Best pair: <strong style="color:var(--amber)">${bestInst[0]}</strong>
+    </div>
+    <div class="breakdown">
+      <div class="breakdown-card"><h4>Performance by Setup</h4>${makeRows(bySetup)}</div>
+      <div class="breakdown-card"><h4>Performance by Instrument</h4>${makeRows(byInst)}</div>
+      <div class="breakdown-card"><h4>Performance by Session</h4>${makeRows(bySession)}</div>
+      <div class="breakdown-card"><h4>Buy vs Sell</h4>${makeRows(byDir)}</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+function init(){
+  loadDS();
+  renderHeader();
+  renderQuote();
+  renderTasks();
+  updateRing();
+  renderFocusStats();
+  renderSessions();
+  renderMiniDots();
+  renderFocusLog();
+  initJournal();
+  document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+  setInterval(renderHeader,60000);
+  setInterval(()=>{if(new Date().toISOString().slice(0,10)!==DS.date)location.reload();},60000);
+}
+
+init();
+</script>
+</body>
+</html>
